@@ -5,7 +5,7 @@
 MediaOps Platform is an agent-driven operating system for producing,
 validating, publishing, and managing social media content.
 
-**Latest release: [v0.7.1](#releases) — Stable Ground: settings, sources and publication moves in the state database (2026-09-22)**
+**Latest release: [v0.8.0](#releases) — Intermediate platform release: fixes and groundwork for the desktop application (2026-11-12)**
 
 The project is designed to run with agent environments (Codex and Claude
 Code currently supported). This repository contains the agent rules,
@@ -62,6 +62,10 @@ from scratch.
 It is not a bot for a single niche. It is an adjustable content production
 factory: the operator can change the niche, visual style, sources, scenario
 rules, publication route, and connected agents for each project.
+
+Any change can be ordered from Architect: a custom scenarist, a custom
+copywriter, or a new role. Architect states what the change touches and what
+it costs, then makes it.
 
 ## What Is Included
 
@@ -142,24 +146,32 @@ Baseline:
   production work, image generation, and long agent sessions may require a
   higher subscription tier;
 - Git;
-- Python 3.10+;
-- PowerShell 7;
+- Python 3.10-3.14 (3.12 or newer recommended);
+- PowerShell 7 (Windows only);
 - FFmpeg and FFprobe;
 - yt-dlp;
 - the bundled Python dependencies;
 - local work and archive folders;
-- active runtime config based on a safe template;
+- active runtime settings seeded from a safe template;
 - an external secrets and tokens folder outside the repository.
 
 For video workflows:
 
 - FFmpeg/FFprobe are required;
-- yt-dlp is required for downloading source videos from supported URLs;
+- yt-dlp is required for downloading source videos from supported URLs,
+  together with a JavaScript runtime (deno) — without it yt-dlp silently
+  resolves lower-quality formats;
+- the YOLO weights file for the vertical reframe, placed once by the operator
+  (the runtime never downloads weights);
 - PySceneDetect and the bundled video dependencies;
 - optional Florence-2 dependencies when the local visual-alignment provider is
   used;
-- faster-whisper is optional for local transcription;
-- Node.js 20+ is optional for future Node/Remotion-like helpers.
+- faster-whisper is optional for local transcription.
+
+For the Cloudflare Workers (the Instagram backend, the shared-state bridge):
+
+- Node.js 20+ and `wrangler` on the machine that deploys them; nothing of it
+  runs locally at publish time.
 
 For post workflows:
 
@@ -185,7 +197,7 @@ for 24/7 streaming (Video DJ) and remains supported for Instagram.
 For VPS worker mode:
 
 - Linux VPS with systemd;
-- Python 3.10+;
+- Python 3.10-3.14 (3.12 or newer recommended);
 - Git or a deployed copy of approved runtime scripts;
 - SSH server;
 - required server-side secrets;
@@ -209,16 +221,18 @@ Current focus:
 - YouTube Shorts / video publishing flow;
 - Facebook video publishing;
 - Facebook photo and text posts;
-- Instagram Reels through local Windows flow or VPS worker flow;
-- Instagram feed posts through local Windows flow or VPS worker flow;
+- Instagram Reels and feed posts through a Cloudflare Worker (the
+  recommended backend, no server of your own), a VPS worker, or the local
+  Windows flow;
 - audience comment engagement through enabled Comment Agent platform profiles.
 
 The system already includes:
 
 - local operation mode;
-- minimal VPS worker support for delayed Instagram publishing;
+- delayed Instagram publishing through a Cloudflare Worker with no server,
+  or through a minimal VPS worker;
 - basic Telegram bot/status service support for operational state;
-- R2 as temporary staging for the Instagram/VPS flow;
+- R2 as temporary staging for Instagram media;
 - read-back and sync-back after publishing;
 - platform delete/reconciliation flow with explicit destructive confirmation.
 
@@ -245,7 +259,7 @@ flowchart LR
     Comment --> Platforms
     Platforms --> Analytics["Analytics Agent"]
     Analytics -.-> Orchestrator
-    Operator -.-> Designer["Designer Agent"]
+    Operator -.-> Designer["Designer Agent<br/>covers on request or by default"]
     Designer -.-> Operator
     Operator -.-> VideoDJ["Video DJ Agent"]
     VideoDJ --> Platforms
@@ -258,6 +272,9 @@ Core principles:
 - role boundaries: every agent owns only its own part of the workflow;
 - QA gate: ready packages are checked before Publisher when the execution mode
   requires it;
+- gates as records: every approval the operator gives is a recorded gate with
+  what was shown and what was answered, and a contract cannot close without the
+  approvals it requires;
 - explicit platform scope: Instagram and other platforms are not silently added
   by vague "all platforms" wording;
 - runtime separation: the repository contains source rules and scripts, while
@@ -322,7 +339,8 @@ Already available:
 - Facebook post/video flow;
 - Post Agent profile-extension foundation;
 - YouTube video flow;
-- Instagram local/VPS foundation;
+- Instagram publishing through a Cloudflare Worker, a VPS worker, or the local
+  Windows flow;
 - Comment Agent base/profile engagement foundation;
 - config-gated Analytics Agent performance feedback;
 - config-gated Video DJ 24/7 streaming (encoder + watchdog + FB rolling lives);
@@ -335,7 +353,29 @@ Already available:
 - session identity and handoff between agent sessions, with the executor
   (environment, model, effort) recorded in every completion report;
 - scheduled Instagram token refresh on Windows, macOS and Linux with a health
-  file and Telegram alerts.
+  file and Telegram alerts;
+- settings in the state database, written with a version check so two writers
+  never overwrite each other;
+- the contract chain in the ledger: a contract is claimed, a stop is recorded
+  with a code, every approval is a gate with the operator's own words, the
+  Orchestrator accepts the result, and a wrong result becomes a tracked repair
+  contract;
+- platform token health, a read-back of whether a day's publications are live,
+  channel metrics in one read, and a secrets report that shows presence without
+  values;
+- Designer covers by default per account (optional);
+- montage effects per account (transitions, loop seam, source sound; all
+  opt-in) and voice settings per item;
+- YouTube spam tracking (optional) and a topics chart of the page's photo posts
+  that the card agents read;
+- updates taken by Architect from the update branch `main` into the working
+  branch `dev` with the client's agreement.
+
+In development, not part of this release:
+
+- **Desktop application.** A desktop console for orders, gates and settings is
+  being built on the same state database. Everything in this release runs from
+  the agent chats.
 
 Practically, this means:
 
@@ -348,46 +388,104 @@ Practically, this means:
 
 ## Releases
 
+### v0.8.0 — Intermediate platform release: fixes and groundwork for the desktop application (2026-11-12)
+
+Intermediate release. No new roles; thirteen active agents, unchanged. The
+desktop application is in development and is not part of this release.
+
+- **The content language is a setting of the account.** Each account
+  publishes in Russian or in English: narration, titles, descriptions,
+  hashtags, post and card text, the first comment and the source label follow
+  the account. A contract carries the language, the checks before publication
+  verify it and the voice-over is generated in it, so one installation runs
+  accounts in different languages side by side.
+
+- **Horizontal 16:9 video beside vertical Shorts.** A horizontal video is a
+  format of its own: it is not a Short, carries no Shorts markers and has its
+  own description rules. For vertical video there are new montage options —
+  soft transitions only where the shot really changes, a loop seam for a video
+  that restarts cleanly, and the source's own sound under the voice — each
+  switched on globally or per account, and the framing is chosen clip by clip
+  from the frames. Sources arrive in H.264 or are converted in place, and a
+  montage shorter than its narration is refused before rendering.
+
+- **Installation on a clean machine, led by the Architect.** The Architect
+  asks the working language, the time zone, what each account produces, its
+  content language, the frame-analysis provider and the brand overlay, and
+  sets up only what was ordered. The readiness report is drawn role by role
+  and ends with what to do next: whether agents can be created, where their
+  start prompts are and in which order to create them. A fresh installation
+  gets its working branch `dev` at once; updates arrive on `main` and are
+  taken by the Architect only after the client agrees. A request for a custom
+  role or content type is answered with a path of adaptation, not with "the
+  system does not do that".
+
+- **Settings are written from anywhere, safely.** The settings live in the
+  state store and are changed with one command that checks the version it
+  edits, so two writers never overwrite each other; each machine keeps only its
+  own layer in a file. Read-only commands show what is configured and what is
+  alive: which secrets are present (never their values), whether the platform
+  tokens still work, which models and voices each provider offers, and what
+  every publication of the day looks like on the platform itself.
+
+- **Approvals and contracts are records.** Every gate a role opens for the
+  operator is a row with what was shown, what was answered and when; a gate can
+  be answered with "approve all" or with remarks, and an answer sent while the
+  agent is still working counts. A contract is taken into work with a time
+  stamp, a stop is recorded with a code and a reason in the operator's
+  language, the Orchestrator accepts a result or issues a repair contract, and
+  a contract cannot close without the approvals it requires.
+
+- **Every content check happens before publication.** Titles, descriptions,
+  hashtags and the source block are verified before the Publisher contract is
+  issued; the Publisher only uploads, and a slot that is refused never holds
+  the others. One time zone is read from the settings with the right offset
+  for the day, a refused YouTube call is retried instead of stopping the rest
+  of the contract, and a date is archived on its own calendar day or later, on
+  the operator's word — never ahead of it.
+
+- **Voice-over under control at the gate.** The operator sees exactly the text
+  that went to the voice provider, can ask for another take with the voice
+  settings changed for one item, and can switch the pronunciation dictionary
+  off; numbers are written in words by default.
+
+- **Cards, images and covers.** The image model can draw a whole poster, text
+  included, from a reference card or a real photo; the hook card gets a column
+  format for Facebook's three-image layout; Shorts covers can be made by
+  default once a video is published — for videos that go only to Facebook too.
+  An animated picture from an article goes to the feed as its first frame,
+  with a record in the package and a warning that names it.
+
+- **Comments: spam tracking, old threads, every destination.** When spam
+  tracking is turned on for an account, spam authors and comment campaigns on
+  YouTube are banned without asking, template patterns after a set number of
+  strikes; replies addressed to the channel deep in older threads are found
+  and answered; every moderation action leaves an audit row. A comment cycle
+  serves every enabled destination of its profile and names each one in its
+  summary.
+
+- **Analytics that feeds the next choice.** A weekly chart of Facebook post
+  topics by engagement weights the choice of the next card topics; each
+  video's narration gets a per-sentence retention map; channel metrics for
+  YouTube, Facebook and Instagram come in one read.
+
+- **Also — what was removed, and the rest:** the third execution mode `deep`
+  is removed (two remain, `balanced` and `fast`); the FLUX image provider is
+  removed (image generation in Claude Code runs on one configured OpenAI image
+  model); the Cloudflare Worker is the recommended Instagram backend, with no
+  server to rent; yt-dlp now needs a JavaScript runtime (deno) to resolve
+  full-quality formats; and fixes across the archive closeout, Instagram plan
+  sync, post duplicate checks, article image fetching and the news pool, found
+  in daily production.
+
 ### v0.7.1 — Stable Ground: settings, sources and publication moves in the state database (2026-09-22)
 
-Feature release. No new roles; thirteen active agents, unchanged.
-
-- **Settings live in the state database.** Every shared setting is a document
-  read at the point of use, on any machine, through the same door as the rest
-  of the state; the config file on a machine keeps only that machine's own
-  layer — roots, tools, device choices. A shared key left in the file is a
-  blocker, never a silent winner.
-
-- **The system remembers every source it used.** Donor videos, references,
-  articles and post packages are recorded when an order is issued; a repeat is
-  refused before anything is written, the operator's override travels with the
-  item, a cancelled order frees its sources and a closed day marks its archived
-  ones. No folder is ever scanned for an id again.
-
-- **A publication already on the platforms is moved in one command.** A
-  scheduled YouTube or Facebook video is rescheduled on the platform itself and
-  read back; a planned Instagram position is moved to another day or slot, or
-  cancelled at the worker; a move made by hand in the platform's own studio is
-  read back at the day's closing, so the record follows the operator instead of
-  waiting at the old hour. A take-down is recorded with the operator's word,
-  and the day closes on any of these outcomes instead of holding.
-
-- **Two execution modes, one QA gate.** In `fast` the scripted validators run
-  in one command and a passed check publishes; in `balanced` the QA gate
-  settles every blocker with its owner through a repair contract. The
-  operator's word became a hold, not a prerequisite.
-
-- **Narration keeps its alignment through every edit.** A local cut or an
-  inserted pause goes through the runtime without a provider call, a splice
-  joint is built to the sentence break, and cut pieces no longer drift against
-  their word timings, so the montage cuts on the words it hears.
-
-- **Also:** the first comment is placed on a video that already exists and
-  never doubled; a Shorts cover is drawn by an approved runtime that refuses a
-  hook that does not fit; article images are chosen by how they read in the
-  feed and shown at the approval gate on one sheet; content restrictions are
-  enforced at candidate selection from config; the comment agents skip a viewer
-  asking whether the author is an AI instead of answering.
+- Settings moved into the state database and are read at the point of use on
+  any machine, with only the machine's own layer left in its file. Every
+  source the system used is recorded, so a repeat is refused before anything
+  is written; a publication already on the platforms is moved in one command
+  and read back; two execution modes share one QA gate; and narration keeps
+  its alignment through every local edit.
 
 ### v0.7.0 — Cloud Central State: one shared state for several machines (2026-09-12)
 
@@ -487,13 +585,17 @@ Feature release. No new roles; thirteen active agents, unchanged.
   active runtime folder.
 - `runtime/assets/` - bundled runtime resources (fonts, etc.).
 - `runtime/systemd/examples/` - VPS service and timer examples.
+- `runtime/cloudflare/` - the Cloudflare Workers: the Instagram backend and the
+  front of the shared state database.
 - `settings/` - safe configuration templates.
 - `examples/` - task contract, environment, and toolchain examples.
 - `requirements/` - Python dependency manifests.
 - `readMe/` - operator documentation.
-- `docs/architecture/` - design notes, migration notes, and future ideas.
+- `docs/architecture/` - notes for working, shipped features only; never
+  drafts or future designs.
 - `state/` - safe state schema/templates (canonical state DB schema).
 - `tools/` - development or migration helper tools.
+- `tests/` - the test suite for the approved runtime scripts.
 
 `readMe/` helps the human operator, but it does not replace the pipelines. For
 agents, the source of truth remains `AGENTS.md`, the role pipeline, the task
@@ -514,7 +616,9 @@ In the repository:
 
 In active runtime:
 
-- the active runtime configuration;
+- the settings: documents in the state database, changed with one command that
+  checks the version it edits, plus each machine's own layer in a local config
+  file (roots, tools, device choices);
 - real work/archive paths;
 - real destination mappings;
 - task bus;
@@ -537,9 +641,12 @@ paths.
 
 ## Deployment Modes
 
+Every mode below runs from the agent chats. The desktop application is in
+development and is not part of this release.
+
 ### Local Only
 
-The operator works on a Windows machine. This is suitable for content
+The operator works on one machine (Windows, macOS or Linux). This is suitable for content
 preparation, manual control, and publications that do not need an autonomous
 server-side worker.
 
@@ -554,6 +661,12 @@ secrets/tokens.
 Used for local delayed Instagram flow. Windows Task Scheduler is a trigger-only
 mechanism and does not replace Publisher or Orchestrator logic.
 
+### Local + Cloudflare Worker
+
+The local machine prepares the Instagram plans and stages the media; a
+Cloudflare Worker publishes at the slot and verifies, with no server to rent.
+This is the recommended Instagram backend.
+
 ### Local + VPS Worker
 
 The local machine prepares plans and staging. The VPS worker handles delayed
@@ -562,9 +675,17 @@ final state to local runtime.
 
 In the current foundation version, VPS support already includes the minimal
 working contour: Instagram worker, status/reporting service, and a Telegram
-bot/status interface for operational control. Heavier server-side scenarios,
-such as streaming or publishing ready videos to YouTube and Facebook through a
-VPS worker, are roadmap items.
+bot/status interface for operational control, plus optional 24/7 live
+streaming to YouTube and Facebook through the Video DJ agent. Publishing ready
+long-form videos to YouTube and Facebook through a VPS worker remains a planned
+direction.
+
+### Several Machines On One Shared State
+
+The state leaves the local file for a shared database behind a Cloudflare
+Worker of your own. One machine is the main one: it switches modes, takes the
+backup and runs the schedulers; the others produce content exactly like it,
+against the same history. See [Cloud Central State](#cloud-central-state).
 
 ### Manual-Only Publishing
 
@@ -587,6 +708,10 @@ It can:
 - fix approved runtime scripts;
 - run readiness/smoke checks;
 - prepare release and distribution repository work;
+- take an update from the update branch into the client's working branch only
+  after the client agrees, saying what the release brings and what it touches;
+- answer a request for a custom role, scenarist or content type with a path of
+  adaptation, stating what the change touches and what it costs;
 - keep secrets and local operator values out of the repository.
 
 Architect must not run production publishing, recovery, archive, VPS changes,
@@ -603,7 +728,9 @@ It can:
 - create task contracts;
 - track gate transitions;
 - return packages for narrow fixes after QA failure;
-- prepare Publisher-ready handoffs;
+- run every content check before the Publisher contract is issued (in `fast`
+  it is the QA itself) and prepare Publisher-ready handoffs;
+- accept a finished result, or turn a wrong one into a tracked repair contract;
 - close successful packages through archive flow.
 
 Orchestrator should not do specialized agent work itself.
@@ -646,7 +773,9 @@ outside the repository under the runtime work root.
 It can:
 
 - prepare final post text;
-- generate images for posts through connected AI services;
+- generate images for posts through connected AI services, including a whole
+  card poster with its text drawn from a reference card or a real photo, and a
+  column format for Facebook's three-image layout;
 - use and process source visuals when the workflow requires them;
 - apply readable text overlays;
 - run text preflight before image generation, including semantic review,
@@ -667,11 +796,13 @@ It can:
 - understand the source (title, description, transcript, web) before writing;
 - write the narration text and get approval (Gate 1);
 - generate the ElevenLabs voiceover and alignment, and get audio approval (Gate 2);
+- show at the audio gate exactly the text that went to the voice provider, and
+  make another take with the voice settings changed for one item;
 - prepare video package metadata;
-- for Type 2 Reference Remake: transcribe the reference and adapt the Russian
-  narration;
-- for Type 3 Revoice: transcribe the source and adapt a Russian voiceover for an
-  existing video while keeping its visual.
+- for Type 2 Reference Remake: transcribe the reference and adapt the
+  narration in the account's content language;
+- for Type 3 Revoice: transcribe the source and adapt a voiceover in the
+  account's content language for an existing video while keeping its visual.
 
 Scenario Agent does not select clips, cut, frame, or render — that is the Video
 Agent's responsibility.
@@ -687,6 +818,10 @@ It can:
 - frame/reframe (including scale-to-fit vertical);
 - mix the approved narration audio with the cut video;
 - add music, branding, and final visual elements;
+- apply optional montage effects per account: soft transitions where the shot
+  really changes, a loop seam for a video that restarts cleanly, and the
+  source's own sound under the voice;
+- refuse a montage shorter than its narration before rendering;
 - check duration, framing, readability, and metadata cleanup;
 - present the rendered candidate for final review (Gate 3) and prepare the final
   video package for QA/Publisher.
@@ -704,9 +839,9 @@ Supported video montage types:
 - Type 2 Reference Remake - a new video built from the structure and pacing of a
   reference video, replacing its visual sequence with the operator's own sources
   (reference frames are never reused).
-- Type 3 Revoice - an existing video re-voiced with new Russian narration
-  (original audio replaced, visual kept); routed to Facebook video and Instagram
-  Reels only, not YouTube.
+- Type 3 Revoice - an existing video re-voiced with new narration in the
+  account's content language (original audio replaced, visual kept); routed to
+  Facebook video and Instagram Reels only, not YouTube.
 - Type 4 Source-Cut - a segment cut from a donor video against a topic served
   from the Copywriter registry, with its own narration, framing, music, and
   branding; reused footage routes to Facebook video and Instagram Reels only,
@@ -717,9 +852,10 @@ Supported video montage types:
 Designer Agent owns video cover art end to end: YouTube preview `16:9` and
 Shorts thumbnail `9:16`.
 
-It runs only on an operator-requested contract - never automatically and never
-for every video - produces one variant per video, and stops at an approval gate
-before the task closes. Covers follow a binding plate template and live-validated
+It runs on the operator's request, or right after a video is published when
+covers by default are turned on for the account (videos that go only to
+Facebook included). It produces one variant per video and stops at an approval
+gate before the task closes. Covers follow a binding plate template and live-validated
 safe zones. The role does not montage, publish, or touch post packages; the
 vertical Shorts slot is uploaded by the operator through Studio because the API
 cannot fill it.
@@ -734,7 +870,6 @@ It can:
 - check required artifacts;
 - check package metadata and routing;
 - catch blockers before Publisher;
-- check between agents in deep mode;
 - run pre-Publisher QA in balanced mode;
 - return a pass result or a narrow blocker list.
 
@@ -752,7 +887,10 @@ It can:
 - perform platform API verification;
 - work with Facebook video/photo posts;
 - work with YouTube video flow;
-- work with Instagram local/VPS flow;
+- work with Instagram through the Cloudflare Worker (recommended), the VPS
+  worker, or the local Windows flow;
+- retry a refused YouTube call instead of stopping, so one failed slot stops
+  only itself;
 - write reports;
 - refuse destructive platform actions without explicit confirmation.
 
@@ -789,7 +927,12 @@ It can:
 - report moderation candidates;
 - run hard-rule comment-level moderation only when explicitly enabled per
   destination in the active runtime config. Author bans are a separate opt-in
-  policy only when a platform profile supports them.
+  policy only when a platform profile supports them;
+- on YouTube, when spam tracking is turned on for the account (optional), ban
+  spam authors and comment campaigns by itself, without asking; a YouTube ban
+  cannot be undone through the API;
+- find replies addressed to the channel deep in older threads and answer them;
+- leave an audit row for every moderation action.
 
 Comment Agent does not publish videos, schedule content, change metadata, pin
 comments, archive packages, touch VPS/R2 state, or edit repository files.
@@ -809,7 +952,11 @@ It can:
 - write advisory findings to the local state database and an optional
   Google-Sheets export (off by default);
 - surface a consumption playbook that producers read as findings, not as new
-  gates.
+  gates;
+- keep a weekly chart of Facebook post topics by engagement that weights the
+  choice of the next card topics (optional);
+- map retention to each sentence of a video's narration;
+- read channel metrics for YouTube, Facebook and Instagram in one pass.
 
 Analytics Agent is advisory only: it never publishes, schedules, deletes, edits
 pipelines, changes metadata, or creates hard blockers.
@@ -843,6 +990,8 @@ operator's responsibility.
 - image generation for post visuals;
 - text overlays;
 - Facebook hashtags;
+- an optional weekly topics chart from Analytics that weights the next card
+  topics;
 - QA before publishing;
 - publication through the approved runtime publisher.
 
@@ -865,6 +1014,9 @@ operator's responsibility.
 - source maps;
 - clip plans;
 - reframe/crop;
+- optional montage effects per account: transitions, loop seam, the source's
+  own sound under the voice;
+- sources converted to H.264 in place on arrival;
 - metadata cleanup before publishing;
 - YouTube/Facebook/Instagram routing;
 - immediate publication (publish-now) on every platform in scope — no
@@ -876,6 +1028,9 @@ complexity, editing style, available hardware, connected APIs/providers, and
 how well the operator adapts the rules to the niche.
 
 ### Instagram VPS Flow
+
+The recommended Instagram backend is the Cloudflare Worker (see
+[Deployment Modes](#deployment-modes)); the VPS flow remains supported:
 
 - durable Instagram publish plan preparation;
 - media staging to R2;
@@ -908,13 +1063,20 @@ how well the operator adapts the rules to the niche.
   active runtime config;
 - durable local records for scan runs, threads, comments, and actions;
 - language-aware replies without exposing internal pipeline details;
+- optional YouTube spam tracking: spam authors and comment campaigns banned
+  without asking, with an audit row for every action;
+- replies addressed to the channel found in older threads;
 - current executable profiles: YouTube comments and Facebook Page comments;
   additional platform profiles require Architect implementation before use.
 
 ### Operations
 
 - task bus;
+- the contract ledger: claimed, stopped with a code, accepted or repaired;
 - completed/failed reports;
+- read-only health views: secrets present (never their values), platform token
+  health, the models and voices each provider offers, and the day's
+  publications as the platforms show them;
 - archive closeout;
 - environment doctor;
 - clean-machine bootstrap;
@@ -933,11 +1095,12 @@ Typical production flow:
    narration text, voiceover, and metadata.
 5. Video Agent edits and assembles the final video when the task is video-based.
 6. QA Agent checks package, metadata, and contracts.
-7. Orchestrator creates a Publisher task only after QA passes or an explicit
-   fast-mode QA skip is authorized.
+7. Orchestrator creates a Publisher task only after QA passes (`balanced`)
+   or, in `fast`, after its own inline preflight passes.
 8. Publisher Agent publishes or schedules and writes a report.
-9. Orchestrator closes and archives the successful package after the required
-   verification.
+9. Orchestrator accepts the Publisher's result.
+10. Orchestrator closes and archives the successful package after the required
+    verification.
 
 Comment cycles are separate engagement closeouts. They can be scheduled by
 Orchestrator or Architect after publication, but they are not a publication gate
@@ -950,10 +1113,9 @@ gate.
 ## Execution Modes
 
 - `balanced` - default mode for normal production work.
-- `fast` - only when explicitly selected by the operator and only with explicit
-  QA-skip authorization where relevant.
-- `deep` - stronger verification for complex tasks, failures, recovery, or when
-  the operator requests deep validation.
+- `fast` - only when explicitly selected by the operator; choosing `fast` plus
+  the normal publish confirmation is the authorization, and Orchestrator's
+  inline preflight replaces the QA Agent.
 
 ## Readiness Checklist
 
@@ -986,10 +1148,12 @@ Local mode is suitable when the operator:
 - does not want to maintain a server;
 - works with platforms where local execution is enough.
 
+Autonomous delayed Instagram publications need no VPS: the Cloudflare Worker
+backend publishes at the slot with no server.
+
 VPS mode is useful when the operator:
 
-- wants autonomous delayed Instagram publications;
-- wants R2 staging;
+- wants delayed Instagram publications through the VPS worker backend;
 - plans to run a stable background worker;
 - wants status/sync-back without manually watching every slot;
 - may later need heavier server-side workflows.
@@ -1044,8 +1208,8 @@ Before a new feature is enabled, Architect should assess:
 
 The platform evolves like a content operating system:
 
-- **Codex SDK / Claude Agent SDK integration** — agents coordinate automatically: the operator sets a task and gets the result.
-- **A desktop application for Windows, macOS and Linux** — the same system with an interface of its own, built on that SDK: the operator sees the queue, the gates and the day instead of a chat.
+- **Codex SDK / Claude Agent SDK integration** (in development) — agents coordinate automatically: the operator sets a task and gets the result.
+- **A desktop application for Windows, macOS and Linux** (in development) — the same system with an interface of its own, built on that SDK: the operator sees the queue, the gates and the day instead of a chat.
 
 ## Security
 
