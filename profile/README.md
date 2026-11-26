@@ -5,7 +5,7 @@
 MediaOps Platform is an agent-driven operating system for producing,
 validating, publishing, and managing social media content.
 
-**Latest release: [v0.8.0](#releases) — Intermediate platform release: fixes and groundwork for the desktop application (2026-11-12)**
+**Latest release: [v0.8.1](#releases) — Maintenance release: videos without a voice-over, approvals that hold, and the rules review (2026-11-26)**
 
 The project is designed to run with agent environments (Codex and Claude
 Code currently supported). This repository contains the agent rules,
@@ -388,95 +388,70 @@ Practically, this means:
 
 ## Releases
 
-### v0.8.0 — Intermediate platform release: fixes and groundwork for the desktop application (2026-11-12)
+### v0.8.1 — Maintenance release: videos without a voice-over, approvals that hold, and the rules review (2026-11-26)
 
-Intermediate release. No new roles; thirteen active agents, unchanged. The
+Maintenance release. No new roles; thirteen active agents, unchanged. The
 desktop application is in development and is not part of this release.
 
-- **The content language is a setting of the account.** Each account
-  publishes in Russian or in English: narration, titles, descriptions,
-  hashtags, post and card text, the first comment and the source label follow
-  the account. A contract carries the language, the checks before publication
-  verify it and the voice-over is generated in it, so one installation runs
-  accounts in different languages side by side.
+- **Videos without a voice-over, music on request.** The voice-over and the
+  background music are switches of the installation, of an account and of one
+  order. A video without a voice is approved by its shot plan instead of a
+  script and runs at the length of its footage with the source's own sound;
+  several music tracks can play back to back. A new installation starts with
+  music switched off.
 
-- **Horizontal 16:9 video beside vertical Shorts.** A horizontal video is a
-  format of its own: it is not a Short, carries no Shorts markers and has its
-  own description rules. For vertical video there are new montage options —
-  soft transitions only where the shot really changes, a loop seam for a video
-  that restarts cleanly, and the source's own sound under the voice — each
-  switched on globally or per account, and the framing is chosen clip by clip
-  from the frames. Sources arrive in H.264 or are converted in place, and a
-  montage shorter than its narration is refused before rendering.
+- **A storyboard before the render.** The editor lays every clip of the edit
+  out on storyboard sheets and checks that the subject is in the frame and
+  whole before anything is rendered, so fewer videos come back for a
+  re-render; a render does not start without a storyboard of the current edit.
 
-- **Installation on a clean machine, led by the Architect.** The Architect
-  asks the working language, the time zone, what each account produces, its
-  content language, the frame-analysis provider and the brand overlay, and
-  sets up only what was ordered. The readiness report is drawn role by role
-  and ends with what to do next: whether agents can be created, where their
-  start prompts are and in which order to create them. A fresh installation
-  gets its working branch `dev` at once; updates arrive on `main` and are
-  taken by the Architect only after the client agrees. A request for a custom
-  role or content type is answered with a path of adaptation, not with "the
-  system does not do that".
+- **Approved is only what was named.** A position of a gate the operator did
+  not mention stays waiting, and an approval needs the operator's own words.
+  One chat puts the gates of one contract in front of the operator at a time,
+  and a set of news shown for approval is checked for repeats and held in the
+  pool until the answer.
 
-- **Settings are written from anywhere, safely.** The settings live in the
-  state store and are changed with one command that checks the version it
-  edits, so two writers never overwrite each other; each machine keeps only its
-  own layer in a file. Read-only commands show what is configured and what is
-  alive: which secrets are present (never their values), whether the platform
-  tokens still work, which models and voices each provider offers, and what
-  every publication of the day looks like on the platform itself.
+- **A slot is moved or cancelled without manual clean-up.** The video's
+  folders follow the slot to its new day, also after a move made by hand on
+  the platform; the freed time can be ordered again.
 
-- **Approvals and contracts are records.** Every gate a role opens for the
-  operator is a row with what was shown, what was answered and when; a gate can
-  be answered with "approve all" or with remarks, and an answer sent while the
-  agent is still working counts. A contract is taken into work with a time
-  stamp, a stop is recorded with a code and a reason in the operator's
-  language, the Orchestrator accepts a result or issues a repair contract, and
-  a contract cannot close without the approvals it requires.
+- **A contract works by the settings it was handed.** Each contract gets its
+  settings when it is taken into work, and its result is checked against
+  them, so a changed setting is neither missed nor silently ignored.
 
-- **Every content check happens before publication.** Titles, descriptions,
-  hashtags and the source block are verified before the Publisher contract is
-  issued; the Publisher only uploads, and a slot that is refused never holds
-  the others. One time zone is read from the settings with the right offset
-  for the day, a refused YouTube call is retried instead of stopping the rest
-  of the contract, and a date is archived on its own calendar day or later, on
-  the operator's word — never ahead of it.
+- **Voice-over.** Words whose meaning depends on the stress are caught before
+  any paid generation, pauses between sentences can be trimmed, one sentence
+  can be re-voiced, and a refused finalization deletes nothing.
 
-- **Voice-over under control at the gate.** The operator sees exactly the text
-  that went to the voice provider, can ask for another take with the voice
-  settings changed for one item, and can switch the pronunciation dictionary
-  off; numbers are written in words by default.
+- **Cards and covers.** Card agents take ideas from the search pool without
+  taking a story already shown to the operator; an account in English
+  searches in English; the caption never covers a face; a cover's frame comes
+  from the finished video.
 
-- **Cards, images and covers.** The image model can draw a whole poster, text
-  included, from a reference card or a real photo; the hook card gets a column
-  format for Facebook's three-image layout; Shorts covers can be made by
-  default once a video is published — for videos that go only to Facebook too.
-  An animated picture from an article goes to the feed as its first frame,
-  with a record in the package and a warning that names it.
+- **Clearing a page.** A whole page is inventoried before anything is
+  deleted, a long deletion runs in paced batches that stop safely on a rate
+  limit, and the result is reconciled afterwards.
 
-- **Comments: spam tracking, old threads, every destination.** When spam
-  tracking is turned on for an account, spam authors and comment campaigns on
-  YouTube are banned without asking, template patterns after a set number of
-  strikes; replies addressed to the channel deep in older threads are found
-  and answered; every moderation action leaves an audit row. A comment cycle
-  serves every enabled destination of its profile and names each one in its
-  summary.
+- **Installation and the rules review.** Every script prints on a console of
+  any code page; the readiness check tells a real Python from the store alias
+  and reports a missing deno; on macOS and Linux a virtual environment created
+  later is picked up; the installation's time zone is one setting. About
+  ninety remarks from the roles' review of their own rules are in, and a
+  report must quote the operator's note word for word.
 
-- **Analytics that feeds the next choice.** A weekly chart of Facebook post
-  topics by engagement weights the choice of the next card topics; each
-  video's narration gets a per-sentence retention map; channel metrics for
-  YouTube, Facebook and Instagram come in one read.
+- **Also:** the analytics playbook has a ceiling and its findings are
+  recommendations; the operator's gates are not relayed to the session that
+  issued the contract; one unused settings block is removed.
 
-- **Also — what was removed, and the rest:** the third execution mode `deep`
-  is removed (two remain, `balanced` and `fast`); the FLUX image provider is
-  removed (image generation in Claude Code runs on one configured OpenAI image
-  model); the Cloudflare Worker is the recommended Instagram backend, with no
-  server to rent; yt-dlp now needs a JavaScript runtime (deno) to resolve
-  full-quality formats; and fixes across the archive closeout, Instagram plan
-  sync, post duplicate checks, article image fetching and the news pool, found
-  in daily production.
+### v0.8.0 — Intermediate platform release: fixes and groundwork for the desktop application (2026-11-12)
+
+- The content language became a setting of the account, Russian or English;
+  a horizontal 16:9 video became a format of its own beside vertical Shorts;
+  the installation on a clean machine is led by the Architect up to a
+  readiness report drawn role by role. Settings are written safely from any
+  machine, every approval and every contract is a record, all content checks
+  happen before publication, and the `deep` execution mode and the FLUX image
+  provider were removed.
 
 ### v0.7.1 — Stable Ground: settings, sources and publication moves in the state database (2026-09-22)
 
@@ -796,6 +771,8 @@ It can:
 - understand the source (title, description, transcript, web) before writing;
 - write the narration text and get approval (Gate 1);
 - generate the ElevenLabs voiceover and alignment, and get audio approval (Gate 2);
+- for a video ordered without a voice-over: write a shot plan instead of a
+  script and get it approved;
 - show at the audio gate exactly the text that went to the voice provider, and
   make another take with the voice settings changed for one item;
 - prepare video package metadata;
@@ -816,8 +793,10 @@ It can:
 - run scene detection and build contact sheets;
 - select clips and build the clip map (said = shown), and cut the clips;
 - frame/reframe (including scale-to-fit vertical);
-- mix the approved narration audio with the cut video;
-- add music, branding, and final visual elements;
+- lay the clips out on a storyboard and check every frame before rendering;
+- mix the approved narration audio with the cut video, or keep the source's
+  own sound when the video has no voice-over;
+- add music when it is switched on, branding, and final visual elements;
 - apply optional montage effects per account: soft transitions where the shot
   really changes, a loop seam for a video that restarts cleanly, and the
   source's own sound under the voice;
@@ -1092,7 +1071,8 @@ Typical production flow:
    agents.
 3. Search Agent finds sources or topics when needed.
 4. Post Agent prepares the post package; for video, Scenario Agent prepares the
-   narration text, voiceover, and metadata.
+   narration text and voiceover (or a shot plan when the video has no
+   voice-over), and metadata.
 5. Video Agent edits and assembles the final video when the task is video-based.
 6. QA Agent checks package, metadata, and contracts.
 7. Orchestrator creates a Publisher task only after QA passes (`balanced`)
