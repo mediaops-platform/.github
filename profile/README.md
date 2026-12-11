@@ -5,7 +5,7 @@
 MediaOps Platform is an agent-driven operating system for producing,
 validating, publishing, and managing social media content.
 
-**Latest release: [v0.8.1](#releases) — Maintenance release: videos without a voice-over, approvals that hold, and the rules review (2026-11-26)**
+**Latest release: [v0.8.2](#releases) — Maintenance release: covers set on the platforms, news as cards, the first comment on Facebook, and a funds check before an order (2026-12-11)**
 
 The project is designed to run with agent environments (Codex and Claude
 Code currently supported). This repository contains the agent rules,
@@ -261,6 +261,7 @@ flowchart LR
     Analytics -.-> Orchestrator
     Operator -.-> Designer["Designer Agent<br/>covers on request or by default"]
     Designer -.-> Operator
+    Designer -.-> Publisher
     Operator -.-> VideoDJ["Video DJ Agent"]
     VideoDJ --> Platforms
 ```
@@ -363,7 +364,11 @@ Already available:
 - platform token health, a read-back of whether a day's publications are live,
   channel metrics in one read, and a secrets report that shows presence without
   values;
-- Designer covers by default per account (optional);
+- Designer covers by default per account (optional), set on the platforms by
+  the Publisher after the approval;
+- the page's first comment under videos and posts, the AI label on every
+  platform, news as posts or as cards per page, and an optional funds check
+  before an order;
 - montage effects per account (transitions, loop seam, source sound; all
   opt-in) and voice settings per item;
 - YouTube spam tracking (optional) and a topics chart of the page's photo posts
@@ -388,60 +393,51 @@ Practically, this means:
 
 ## Releases
 
-### v0.8.1 — Maintenance release: videos without a voice-over, approvals that hold, and the rules review (2026-11-26)
+### v0.8.2 — Maintenance release: covers set on the platforms, news as cards, the first comment on Facebook, and a funds check before an order (2026-12-11)
 
 Maintenance release. No new roles; thirteen active agents, unchanged. The
 desktop application is in development and is not part of this release.
 
-- **Videos without a voice-over, music on request.** The voice-over and the
-  background music are switches of the installation, of an account and of one
-  order. A video without a voice is approved by its shot plan instead of a
-  script and runs at the length of its footage with the source's own sound;
-  several music tracks can play back to back. A new installation starts with
-  music switched off.
+- **An approved cover is set on the platforms by itself.** After the
+  Designer's approval gate the Publisher sets the cover on the YouTube and
+  Facebook videos and reads it back; the covers are a step of their videos'
+  line. The manual upload of a cover is removed.
 
-- **A storyboard before the render.** The editor lays every clip of the edit
-  out on storyboard sheets and checks that the subject is in the frame and
-  whole before anything is rendered, so fewer videos come back for a
-  re-render; a render does not start without a storyboard of the current edit.
+- **News as posts or as cards.** Each page decides whether its news goes out
+  as regular posts or as cards made by the page's card profile, and a single
+  order can name the form itself. Search serves by what performed on the page
+  and by what is new to the reader.
 
-- **Approved is only what was named.** A position of a gate the operator did
-  not mention stays waiting, and an approval needs the operator's own words.
-  One chat puts the gates of one contract in front of the operator at a time,
-  and a set of news shown for approval is checked for repeats and held in the
-  pool until the answer.
+- **The first comment on Facebook.** The page writes one comment of its own -
+  a fact the publication does not carry - under Facebook posts and Reels as
+  well as under YouTube videos. It is a switch of the installation, of an
+  account and of a platform, and a comment the platform did not take never
+  undoes the publication.
 
-- **A slot is moved or cancelled without manual clean-up.** The video's
-  folders follow the slot to its new day, also after a move made by hand on
-  the platform; the freed time can be ordered again.
+- **A funds check before an order.** Optional: when a paid provider is under
+  its minimum, the contracts that would spend it are not issued and the
+  operator is told the provider, the remainder and the minimum; the rest of
+  the order goes on.
 
-- **A contract works by the settings it was handed.** Each contract gets its
-  settings when it is taken into work, and its result is checked against
-  them, so a changed setting is neither missed nor silently ignored.
+- **AI content is labelled on every platform.** AI-made pictures and footage
+  are labelled on YouTube, Facebook and Instagram from one answer per post or
+  video; a post made only of real photographs is never labelled.
 
-- **Voice-over.** Words whose meaning depends on the stress are caught before
-  any paid generation, pauses between sentences can be trimmed, one sentence
-  can be re-voiced, and a refused finalization deletes nothing.
+- **The search pool and repeated subjects.** Stale rows leave the pool, the
+  pool has its own per-outlet cap, a category the page has not served yet
+  goes first, and a story on its way to a card is checked against the page's
+  earlier cards by its subject.
 
-- **Cards and covers.** Card agents take ideas from the search pool without
-  taking a story already shown to the operator; an account in English
-  searches in English; the caption never covers a face; a cover's frame comes
-  from the finished video.
+### v0.8.1 — Maintenance release: videos without a voice-over, approvals that hold, and the rules review (2026-11-26)
 
-- **Clearing a page.** A whole page is inventoried before anything is
-  deleted, a long deletion runs in paced batches that stop safely on a rate
-  limit, and the result is reconciled afterwards.
-
-- **Installation and the rules review.** Every script prints on a console of
-  any code page; the readiness check tells a real Python from the store alias
-  and reports a missing deno; on macOS and Linux a virtual environment created
-  later is picked up; the installation's time zone is one setting. About
-  ninety remarks from the roles' review of their own rules are in, and a
-  report must quote the operator's note word for word.
-
-- **Also:** the analytics playbook has a ceiling and its findings are
-  recommendations; the operator's gates are not relayed to the session that
-  issued the contract; one unused settings block is removed.
+- A video can be made without a voice-over and without music - both are
+  switches of the installation, of an account and of one order - and is then
+  approved by its shot plan; the editor checks every clip on a storyboard
+  before the render. At a gate only what the operator named is approved, a
+  slot is moved or cancelled without manual clean-up, and each contract works
+  by the settings it was handed. Every script prints on a console of any code
+  page, and about ninety remarks from the roles' review of their own rules
+  are in.
 
 ### v0.8.0 — Intermediate platform release: fixes and groundwork for the desktop application (2026-11-12)
 
@@ -835,9 +831,8 @@ It runs on the operator's request, or right after a video is published when
 covers by default are turned on for the account (videos that go only to
 Facebook included). It produces one variant per video and stops at an approval
 gate before the task closes. Covers follow a binding plate template and live-validated
-safe zones. The role does not montage, publish, or touch post packages; the
-vertical Shorts slot is uploaded by the operator through Studio because the API
-cannot fill it.
+safe zones. The role does not montage, publish, or touch post packages: an
+approved cover is set on the YouTube and Facebook videos by the Publisher.
 
 ### QA Agent
 
@@ -870,6 +865,9 @@ It can:
   worker, or the local Windows flow;
 - retry a refused YouTube call instead of stopping, so one failed slot stops
   only itself;
+- set approved covers on published or scheduled videos and read them back;
+- post the page's first comment and set the platform's AI label where the
+  package says the content is AI-made;
 - write reports;
 - refuse destructive platform actions without explicit confirmation.
 
@@ -1078,7 +1076,9 @@ Typical production flow:
 7. Orchestrator creates a Publisher task only after QA passes (`balanced`)
    or, in `fast`, after its own inline preflight passes.
 8. Publisher Agent publishes or schedules and writes a report.
-9. Orchestrator accepts the Publisher's result.
+9. Orchestrator accepts the Publisher's result; when covers are ordered, the
+   Designer's approved covers go to the platforms through one more Publisher
+   contract.
 10. Orchestrator closes and archives the successful package after the required
     verification.
 
