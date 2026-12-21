@@ -5,7 +5,7 @@
 MediaOps Platform is an agent-driven operating system for producing,
 validating, publishing, and managing social media content.
 
-**Latest release: [v0.8.2](#releases) — Maintenance release: covers set on the platforms, news as cards, the first comment on Facebook, and a funds check before an order (2026-12-11)**
+**Latest release: [v0.9.0](#releases) — One story method for a video of any length, an Analyst that names the cause, and publishing that one platform cannot hold (2026-12-21)**
 
 The project is designed to run with agent environments (Codex and Claude
 Code currently supported). This repository contains the agent rules,
@@ -371,6 +371,12 @@ Already available:
   before an order;
 - montage effects per account (transitions, loop seam, source sound; all
   opt-in) and voice settings per item;
+- one story method for the text and the picture of a video at any length;
+  reviews of every video that name who did not hold which rule, and a
+  permanent knowledge base the authors get with their contracts;
+- independent platforms: one taken off a slot without holding the others, an
+  unpublished scheduled post released, a large video uploaded in parts; old
+  rows of the state cleared by terms;
 - YouTube spam tracking (optional) and a topics chart of the page's photo posts
   that the card agents read;
 - updates taken by Architect from the update branch `main` into the working
@@ -393,40 +399,68 @@ Practically, this means:
 
 ## Releases
 
+### v0.9.0 — One story method for a video of any length, an Analyst that names the cause, and publishing that one platform cannot hold (2026-12-21)
+
+This release changes how the platform writes a video and how it learns from
+its videos. No new roles; thirteen active agents. The desktop application is
+in development and is not part of this release.
+
+- **One story method for every video.** The text of a video of any length is
+  built the same way: the first words make the viewer want to know one thing,
+  every next part gives something and pulls into the following one, and the
+  last sentence gives what the opening promised. Before writing, the writer
+  names three angles of the material and takes the one most interesting about
+  the subject. The editor reads the same method and builds its half of it -
+  the first frame, the picture under each part, the answer on screen - so the
+  words and the montage tell one story. The separate method for long texts is
+  removed.
+
+- **An Analyst that says what did not work and whose it was.** Every
+  published video is reviewed against the story method: where the viewers
+  left, which sentence and which frame stood there, and who did not hold
+  which rule - the writer, the editor, the source, the topic, or nobody. The
+  reviews of a week become a short permanent knowledge base of what to do and
+  what not to do, and each author gets the base and its own reviews with
+  every contract, so the same mistake is not made twice.
+
+- **Platforms publish independently.** A failure on one platform holds
+  neither the others nor the next steps of the video; one platform can be
+  taken off a slot and put back, and the day closes on the platforms that
+  went out. A scheduled Facebook post the platform did not publish at its
+  time is released as it stands, with no second post.
+
+- **Large videos go to Facebook in parts.** A file too large for one request
+  is uploaded in parts by itself, and the AI label of a Facebook video waits
+  until the platform has processed the video.
+
+- **Covers.** A finished video supplied by the operator gets a cover too; a
+  cover follows its video to a platform placed later; a 16:9 cover comes from
+  the image generator whole, its text included, and is checked letter by
+  letter.
+
+- **Montage.** Cuts stay on the words: the parts of the edit add up to the
+  length of the voice file. A clip's edges carry no frames of the
+  neighbouring shot, and the vertical frame opens to the full height before
+  it falls back to a fitted frame.
+
+- **The state cleans itself.** Old comment history and search candidates that
+  expired long ago leave the database by terms the installation sets; a
+  cleanup can be turned off.
+
+- **Contracts and gates.** A contract in work is not rewritten by messages -
+  new material is a new contract - and taking one slot off a gate keeps the
+  approvals of the others.
+
 ### v0.8.2 — Maintenance release: covers set on the platforms, news as cards, the first comment on Facebook, and a funds check before an order (2026-12-11)
 
-Maintenance release. No new roles; thirteen active agents, unchanged. The
-desktop application is in development and is not part of this release.
-
-- **An approved cover is set on the platforms by itself.** After the
-  Designer's approval gate the Publisher sets the cover on the YouTube and
-  Facebook videos and reads it back; the covers are a step of their videos'
-  line. The manual upload of a cover is removed.
-
-- **News as posts or as cards.** Each page decides whether its news goes out
-  as regular posts or as cards made by the page's card profile, and a single
-  order can name the form itself. Search serves by what performed on the page
-  and by what is new to the reader.
-
-- **The first comment on Facebook.** The page writes one comment of its own -
-  a fact the publication does not carry - under Facebook posts and Reels as
-  well as under YouTube videos. It is a switch of the installation, of an
-  account and of a platform, and a comment the platform did not take never
-  undoes the publication.
-
-- **A funds check before an order.** Optional: when a paid provider is under
-  its minimum, the contracts that would spend it are not issued and the
-  operator is told the provider, the remainder and the minimum; the rest of
-  the order goes on.
-
-- **AI content is labelled on every platform.** AI-made pictures and footage
-  are labelled on YouTube, Facebook and Instagram from one answer per post or
-  video; a post made only of real photographs is never labelled.
-
-- **The search pool and repeated subjects.** Stale rows leave the pool, the
-  pool has its own per-outlet cap, a category the page has not served yet
-  goes first, and a story on its way to a card is checked against the page's
-  earlier cards by its subject.
+- An approved cover is set on the YouTube and Facebook videos by the
+  Publisher, and the manual upload of a cover is removed. A page's news goes
+  out as posts or as cards; the page writes its own first comment under
+  Facebook posts and Reels as well as under YouTube videos; an optional funds
+  check holds the contracts that would spend a paid provider under its
+  minimum; AI-made pictures and footage are labelled on every platform; the
+  search pool drops stale rows and checks a story against the page's earlier
+  cards by its subject.
 
 ### v0.8.1 — Maintenance release: videos without a voice-over, approvals that hold, and the rules review (2026-11-26)
 
@@ -702,6 +736,8 @@ It can:
 - run every content check before the Publisher contract is issued (in `fast`
   it is the QA itself) and prepare Publisher-ready handoffs;
 - accept a finished result, or turn a wrong one into a tracked repair contract;
+- take one platform of a video off its slot on the operator's word, and put it
+  back;
 - close successful packages through archive flow.
 
 Orchestrator should not do specialized agent work itself.
@@ -760,12 +796,22 @@ The result is a ready post package, not the publication itself.
 ### Scenario Agent
 
 Scenario Agent owns the text and voice side of video content: it understands the
-source and writes the narration. It produces no clips and does no vision work.
+source, writes the narration and gives it a voice. It produces no clips and does
+no vision work.
+
+Every text it writes from a subject follows one story method, at any length,
+shared with the Video Agent: the first words make the viewer want to know one
+thing about the subject of the video, each next part gives something new and
+keeps that question open, and the last sentence answers it. A longer video
+holds more of the story, not another method.
 
 It can:
 
 - understand the source (title, description, transcript, web) before writing;
-- write the narration text and get approval (Gate 1);
+- name three angles of the material, choose the most interesting one, and
+  write the narration text by the story method (Gate 1);
+- mark a stress only where it is due; its own marks are checked before the
+  paid voice call and named under the text at the gate;
 - generate the ElevenLabs voiceover and alignment, and get audio approval (Gate 2);
 - for a video ordered without a voice-over: write a shot plan instead of a
   script and get it approved;
@@ -777,12 +823,16 @@ It can:
 - for Type 3 Revoice: transcribe the source and adapt a voiceover in the
   account's content language for an existing video while keeping its visual.
 
-Scenario Agent does not select clips, cut, frame, or render — that is the Video
-Agent's responsibility.
+With every contract it claims it gets the Analyst's knowledge base and its own
+part of the week's reviews. Scenario Agent does not select clips, cut, frame, or
+render — that is the Video Agent's responsibility.
 
 ### Video Agent
 
 Video Agent owns editing and final render, and is the sole owner of vision work.
+It builds the picture's part of the same story method the Scenario Agent writes
+by: a first frame that already moves, a new picture under each part of the
+story, and the answer shown at the end.
 
 It can:
 
@@ -796,7 +846,9 @@ It can:
 - apply optional montage effects per account: soft transitions where the shot
   really changes, a loop seam for a video that restarts cleanly, and the
   source's own sound under the voice;
-- refuse a montage shorter than its narration before rendering;
+- refuse a montage shorter than its narration before rendering, and keep the
+  cuts on the words: the parts of the edit add up to the length of the voice
+  file;
 - check duration, framing, readability, and metadata cleanup;
 - present the rendered candidate for final review (Gate 3) and prepare the final
   video package for QA/Publisher.
@@ -829,10 +881,13 @@ Shorts thumbnail `9:16`.
 
 It runs on the operator's request, or right after a video is published when
 covers by default are turned on for the account (videos that go only to
-Facebook included). It produces one variant per video and stops at an approval
-gate before the task closes. Covers follow a binding plate template and live-validated
-safe zones. The role does not montage, publish, or touch post packages: an
-approved cover is set on the YouTube and Facebook videos by the Publisher.
+Facebook included); a finished video supplied by the operator gets a cover the
+same way. It produces one variant per video and stops at an approval gate before
+the task closes. A vertical cover follows a binding plate template and
+live-validated safe zones; a 16:9 cover comes from the image generator whole,
+its text included, and is read back letter by letter. The role does not montage,
+publish, or touch post packages: an approved cover is set on the YouTube and
+Facebook videos by the Publisher, also on a platform the video reaches later.
 
 ### QA Agent
 
@@ -864,7 +919,11 @@ It can:
 - work with Instagram through the Cloudflare Worker (recommended), the VPS
   worker, or the local Windows flow;
 - retry a refused YouTube call instead of stopping, so one failed slot stops
-  only itself;
+  only itself; a platform that failed holds neither the other platforms nor
+  the next steps of the video;
+- skip a platform taken off a slot, and release a scheduled Facebook post the
+  platform did not publish at its time, as it stands;
+- upload a video too large for one request to Facebook in parts;
 - set approved covers on published or scheduled videos and read them back;
 - post the page's first comment and set the platform's AI label where the
   package says the content is AI-made;
@@ -916,27 +975,31 @@ comments, archive packages, touch VPS/R2 state, or edit repository files.
 
 ### Analytics Agent
 
-Analytics Agent owns optional, config-gated performance feedback. It runs out of
-band like Comment Agent: no task contracts, never in the production task chain,
-and active only when `analytics.enabled` for the account.
+Analytics Agent is the optional, config-gated agent that learns from the
+published videos. It runs out of band like Comment Agent: no task contracts,
+never in the production task chain, and active only when `analytics.enabled`
+for the account.
 
 It can:
 
-- read published-content performance (views, retention, engagement) for matured
-  videos through the platform analytics APIs;
-- run a causal review (second -> beat -> frame -> why) with a counterexample
-  check, supporting evidence, and a confidence level;
-- write advisory findings to the local state database and an optional
-  Google-Sheets export (off by default);
-- surface a consumption playbook that producers read as findings, not as new
-  gates;
+- review each matured video second by second against the story method: where
+  the viewers left, which sentence and which frame stood there;
+- name the culprit of a review - the writer, the editor, the source, the
+  topic, or nobody - with the rule that was not kept and the evidence;
+- keep the reviews for a week and fold what they teach into a short permanent
+  knowledge base of what to do and what not to do;
+- hand the knowledge base, and each role's own part of the week's reviews, to
+  the Scenario Agent and the Video Agent when they claim a contract - as
+  recommendations, not as new gates;
+- report each pass to the operator, and write advisory findings to the local
+  state database and an optional Google-Sheets export (off by default);
 - keep a weekly chart of Facebook post topics by engagement that weights the
   choice of the next card topics (optional);
-- map retention to each sentence of a video's narration;
-- read channel metrics for YouTube, Facebook and Instagram in one pass.
+- read channel metrics in one pass.
 
 Analytics Agent is advisory only: it never publishes, schedules, deletes, edits
-pipelines, changes metadata, or creates hard blockers.
+pipelines, changes metadata, or creates hard blockers. A finding becomes a rule
+only when the operator decides it.
 
 ### Video DJ Agent
 
@@ -1075,12 +1138,13 @@ Typical production flow:
 6. QA Agent checks package, metadata, and contracts.
 7. Orchestrator creates a Publisher task only after QA passes (`balanced`)
    or, in `fast`, after its own inline preflight passes.
-8. Publisher Agent publishes or schedules and writes a report.
+8. Publisher Agent publishes or schedules and writes a report; a platform
+   that failed is reissued alone and holds no other.
 9. Orchestrator accepts the Publisher's result; when covers are ordered, the
    Designer's approved covers go to the platforms through one more Publisher
    contract.
 10. Orchestrator closes and archives the successful package after the required
-    verification.
+    verification - once every platform of the slot is placed or taken off.
 
 Comment cycles are separate engagement closeouts. They can be scheduled by
 Orchestrator or Architect after publication, but they are not a publication gate
